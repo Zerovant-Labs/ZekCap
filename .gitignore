@@ -66,6 +66,7 @@ Thumbs.db
 circuits/build-v3/
 
 # Agent specifications & scratch reports (kept locally, not published)
+.claude/
 AGENTS.md
 docs/specs/V3-MIGRATION.md
 docs/specs/V3-GAP-REPORT-RU.md
