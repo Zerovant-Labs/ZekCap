@@ -5,7 +5,8 @@ ZekCap lets a borrower prove they qualify for a loan without putting their incom
 Runs on Stellar Testnet (Protocol 30). Not audited. Test tokens only.
 
 - **Live on Testnet:** https://zekcap.tech
-- **Demo video:** [V3 walkthrough, 2m01s (1080p)](https://github.com/Zerovant-Labs/ZekCap/releases/download/demo-v3.0/zekcap-v3-demo-en.mp4) ([compact <10 MB](https://github.com/Zerovant-Labs/ZekCap/releases/download/demo-v3.0/zekcap-v3-demo-en-compact.mp4)). Recording script and screenshots: [docs/DEMO.md](./docs/DEMO.md).
+- **Demo video:** [V3 walkthrough](https://github.com/Zerovant-Labs/ZekCap/releases/download/demo-v3.0/zekcap-v3-demo-en.mp4)
+- **Recording script and screenshots:** [docs/DEMO.md](./docs/DEMO.md).
 
 <p align="center">
   <a href="https://github.com/Zerovant-Labs/ZekCap/releases/download/demo-v3.0/zekcap-v3-demo-en.mp4">
