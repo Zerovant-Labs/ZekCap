@@ -23,12 +23,11 @@ Runs on Stellar Testnet (Protocol 30). Not audited. Test tokens only.
 | 04 | [Zero-Knowledge Proof System](#zero-knowledge-proof-system) | Original circuits, guarantees and Caatinga workflow |
 | 05 | [Live Testnet Evidence](#live-testnet-evidence) | Successful borrowing, repayment and proof verification |
 | 06 | [Security & Adversarial Testing](#security--adversarial-testing) | Rejected attacks and automated tests |
-| 07 | [Application Walkthrough](#application-walkthrough) | Screenshots and user onboarding |
-| 08 | [Performance Benchmarks](#performance-benchmarks) | Measured cryptographic and execution performance |
-| 09 | [Quickstart](#quickstart) | Minimal local setup and test instructions |
-| 10 | [Documentation](#documentation) | All technical documents and evidence in one index |
-| 11 | [Limitations & Trust Assumptions](#limitations--trust-assumptions) | Transparent disclosure of current limitations |
-| 12 | [License](#license) | MIT and third-party licensing |
+| 07 | [Performance Benchmarks](#performance-benchmarks) | Measured cryptographic and execution performance |
+| 08 | [Quickstart](#quickstart) | Minimal local setup and test instructions |
+| 09 | [Documentation](#documentation) | All technical documents and evidence in one index |
+| 10 | [Limitations & Trust Assumptions](#limitations--trust-assumptions) | Transparent disclosure of current limitations |
+| 11 | [License](#license) | MIT and third-party licensing |
 
 ---
 
@@ -39,7 +38,7 @@ On-chain lending today has two options. Overcollateralized loans need no identit
 ZekCap separates the two questions. Privacy decides eligibility: a zero-knowledge proof shows that income, debt-to-income and assets meet a market's policy, and only pass or fail reaches the chain. Financial backing decides capacity: collateral, a shared USD limit and recorded repayment history decide how much a borrower can take.
 
 - **Private eligibility.** Income, debt and assets stay in the browser. The chain sees a credit ID, the USD allowance, the requested amount, the borrower's prior risk and the tier.
-- **One limit across markets.** `creditControllerV3` keeps one USD risk figure per credit ID across four asset markets and V1 debt. A valid proof is refused if it would push the total over the authenticated allowance.
+- **One limit across markets.** `creditControllerV3` keeps one USD risk figure per credit ID across four asset markets (`tUSDC`, `tEURC`, `tUSDT0`, `tETH`). A valid proof is refused if it would push the total over the authenticated allowance.
 - **Earned collateral discounts.** Quartz (150%) and Onyx (130%) are open to any passport. Sapphire (100%), Emerald (90%) and Diamond (70%) need on-time repayments recorded by the controller. Any late payment, default or liquidation blocks them.
 - **Lenders choose their risk.** Each asset has a vault with a senior Lend tranche and a junior first-loss Cover tranche.
 
@@ -63,7 +62,6 @@ flowchart LR
   C --> T
   C --> A["assetRegistry"]
   C --> O
-  C -->|exposure, credit domain| L["creditController (V1)"]
   C -->|verify| Z["zkVerifierV3"]
   O --> R["Reflector oracle"]
 ```
@@ -75,13 +73,13 @@ Calls form an acyclic graph: markets call the controller and vaults, never the r
 | `zkVerifierV3` | `CD6V5JVTVBFWAW66FVV2J6443TT7ZZLM5HIQS354IIXJAKSRXXVMNG7X` |
 | `creditControllerV3` | `CB3RW7J5Y5BKENJMMUCN4Q4WHWKS4VAT4A6DNIQHOKQUXPEEOO5JJFDO` |
 
-All 21 IDs and WASM hashes: [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md#4-testnet-contract-ids). V1 diagram and auth tree: [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md), [docs/COMPOSABILITY.md](./docs/COMPOSABILITY.md).
+All 21 deployed contract IDs and WASM hashes: [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md#4-testnet-contract-ids). Call graph and auth tree: [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md), [docs/COMPOSABILITY.md](./docs/COMPOSABILITY.md).
 
 ---
 
 ## Zero-Knowledge Proof System
 
-Both circuits are original and written for ZekCap: `CreditAuthorizationV1` (9,387 constraints, 12 signals) for the V1 markets and `CreditAuthorizationV3` (12,058 constraints, 18 signals) for the current protocol. `CreditAuthorizationV3` is written in Circom 2.2.3 and proved with Groth16 over BN254 (snarkjs, single-thread Web Worker in the browser). It proves, against a Merkle root published by the issuer and a hashed tier policy:
+`CreditAuthorizationV3` is an original circuit (12,058 constraints, 18 public signals) written in Circom 2.2.3 and proved with Groth16 over BN254 (`snarkjs`, single-thread Web Worker in the browser). It proves, against a Merkle root published by the issuer and a hashed tier policy:
 
 - income, debt-to-income, liquid and net assets meet the tier;
 - the requested USD amount plus the borrower's prior risk fits the allowance;
@@ -135,21 +133,9 @@ Rows marked "simulation" were refused by RPC simulation and never submitted. The
 
 ## Security & Adversarial Testing
 
-### Attacks rejected by the network
+### Verifier and market rejection checks
 
-These are not simulations. `scripts/demo-rejections.ts` reuses the footprint and auth tree of a legitimate V1 borrow, so validators execute the contracts and each transaction ends with status `FAILED`. Error codes come from the diagnostic events.
-
-| Attack | Contract error | Ledger | Transaction |
-|---|---|---|---|
-| Valid public signals with Groth16 points A and C swapped | `#5 InvalidProof` | 6104937 | [`ed0a3288`](https://stellar.expert/explorer/testnet/tx/ed0a3288cc260b1539133227acf7da31248e55bf441c3bce2d3185daa53164a3) |
-| Nullifier replaced with nullifier + r (same field element, different bytes) | `#6 InvalidEncoding` | 6104939 | [`3aa4603c`](https://stellar.expert/explorer/testnet/tx/3aa4603cce42876b52eac5a74f5d344e6bdb7ecc4f2ae41c40c4ab346ae3682a) |
-| Another account submits the borrower's valid, unused proof | `#5 InvalidProof` | 6104941 | [`612d9394`](https://stellar.expert/explorer/testnet/tx/612d9394d11fb7ffb2b561c8627c31cec955e37fa7f9f853b3675b08ca5234d4) |
-| Stolen passport file used from an unlinked wallet | `#23 WalletNotLinked` | 6104944 | [`db6a2499`](https://stellar.expert/explorer/testnet/tx/db6a2499217a506d01dddb7f934d7da1667c104a932711d0e19b8448751f448d) |
-| The proof that opened a 3,000 ZUSD loan submitted again | `#10 Replay` | 6104953 | [`e18bfe7f`](https://stellar.expert/explorer/testnet/tx/e18bfe7fb0c12510008f3902c104845f4962b96f517db200b28111cbd09761e7) |
-| Valid 5,000 ZUSD proof while 5,500 of a 10,000 allowance is in use across two markets | `#11 AllowanceExceeded` | 6104958 | [`d4b08a28`](https://stellar.expert/explorer/testnet/tx/d4b08a28a6f7628b6d651d628d9c19d4ad96cf715a6db675305b8b513b59e6bf) |
-| Valid proof for policy version 3 after version 4 became active | `#9 InactivePolicy` | 6104963 | [`6870e35f`](https://stellar.expert/explorer/testnet/tx/6870e35f4027a4238ebb819578c98aa68a05c818808b61e9042183f62dc3aa0e) |
-
-State snapshots: [rejection-evidence.json](./deployments/testnet/rejection-evidence.json). The `/security-lab` page in the app links these transactions and runs live V3 verifier probes.
+Live adversarial proof checks run interactively against the deployed Testnet contracts on `/security-lab`, verifying invalid proofs, mutated public signals (`principal + 1`), nullifier re-encoding, shared allowance caps (`#69 RiskBoundExceeded`), proof replay (`#50 Replay`), locked tiers (`#64 TierLocked`) and premature liquidations (`#72 NotLiquidatable`). On-chain proof verification and adversarial refusal records are preserved in [v3-evidence.json](./deployments/testnet/v3-evidence.json) and [rejection-evidence.json](./deployments/testnet/rejection-evidence.json).
 
 ### Automated tests
 
@@ -158,24 +144,6 @@ State snapshots: [rejection-evidence.json](./deployments/testnet/rejection-evide
 - CI gates: `cargo fmt --check`, `cargo clippy -- -D warnings`, `tsc`, web lint and build ([ci.yml](./.github/workflows/ci.yml)).
 
 Layer-by-layer coverage: [docs/TESTING.md](./docs/TESTING.md). Tool results and attack matrix: [internal security assessment](./security/reports/SECURITY_AUDIT.md).
-
----
-
-## Application Walkthrough
-
-1. Install a Stellar wallet and switch it to Testnet. [Varial](https://varialwallet.com) is the tested one; LOBSTR, xBull, Albedo, Hana and phone wallets over WalletConnect go through the same signing checks. Status per wallet: [docs/WALLETS.md](./docs/WALLETS.md).
-2. Open [/onboarding](https://zekcap.tech/onboarding): connect, get test XLM, load a public demo passport ([ADR 0002](./docs/adr/0002-public-demo-passports.md): synthetic data, no privacy).
-3. **Borrow:** pick tUSDC, tEURC, tUSDT0 or tETH, a tier and a term, press "Prove that I qualify", sign once. Repay from the dashboard; the XLM comes back in the same transaction.
-4. **Lend:** open Vaults and deposit into the Lend or Cover tranche of any asset. No passport needed.
-
-<table>
-  <tr>
-    <td width="50%" align="center"><img src="./docs/screenshots/06-proof-workbench.png" alt="Proof studio" /><br /><sub>Proof studio: CreditAuthorizationV3 (12,058 R1CS constraints, 18 signals) and SHA-256 hashes</sub></td>
-    <td width="50%" align="center"><img src="./docs/screenshots/07-security-lab.png" alt="Security Lab" /><br /><sub>Security Lab: 10/10 live V3 contract checks and on-chain FAILED probes</sub></td>
-  </tr>
-</table>
-
-More V3 walkthrough screenshots and the script: [docs/DEMO.md](./docs/DEMO.md#screenshots).
 
 ---
 
@@ -217,7 +185,7 @@ The app reads the committed manifest and talks to the live Testnet contracts. To
 
 | Area | Documents |
 |---|---|
-| Product and economics | [PRODUCT](./docs/PRODUCT.md), [ECONOMICS](./docs/ECONOMICS.md), [MIGRATION](./docs/MIGRATION.md) (V1 to V3) |
+| Product and economics | [PRODUCT](./docs/PRODUCT.md), [ECONOMICS](./docs/ECONOMICS.md), [MIGRATION](./docs/MIGRATION.md) |
 | Architecture | [ARCHITECTURE](./docs/ARCHITECTURE.md), [CONTRACTS](./docs/CONTRACTS.md), [COMPOSABILITY](./docs/COMPOSABILITY.md) (call graph, reentrancy, upgrades), [INVARIANTS](./docs/INVARIANTS.md) |
 | Zero knowledge | [CIRCUIT](./docs/CIRCUIT.md), [CRYPTOGRAPHY](./docs/CRYPTOGRAPHY.md), [SDK](./docs/SDK.md), [ADR 0001](./docs/adr/0001-bn254-and-caatinga-orchestration.md) (BN254 circuit outside `ctg zk`), [ctg zk transcript](./docs/evidence/ctg-zk-transcript.md) |
 | Caatinga and deployment | [CAATINGA](./docs/CAATINGA.md), [CAATINGA_FRICTION_LOG](./docs/CAATINGA_FRICTION_LOG.md), [DEPLOYMENT](./docs/DEPLOYMENT.md) (all contract IDs and WASM hashes), [ctg status and ctg smoke](./docs/evidence/caatinga-status.md), [TOOLCHAIN](./docs/TOOLCHAIN.md) |
@@ -236,7 +204,7 @@ The app reads the committed manifest and talks to the live Testnet contracts. To
 - **Trusted issuer.** The proof shows the borrower holds a credential from the registered issuer. It does not show the issuer's data is true. The Testnet issuer is a local CLI with synthetic data.
 - **Snapshots, not locks.** Income and assets are checked when the credential is issued. Nothing stops a borrower from moving assets after the loan; collateral and the shared limit carry that risk.
 - **Sybil resistance comes from the issuer.** One person with several credentials gets several limits. The protocol only links activity that shares a credit ID.
-- **Single-party trusted setup.** Both proving keys come from a reproducible single-party Phase 2 setup, not a multi-party ceremony.
+- **Single-party trusted setup.** The V3 proving key comes from a reproducible single-party Phase 2 setup, not a multi-party ceremony.
 - **Synthetic assets and proxy feeds.** tUSDC, tEURC, tUSDT0 and tETH are project-issued test tokens priced through the real USDC, EURC, USDT and ETH Reflector feeds.
 - **Liquidation needs a buyer.** `scripts/keeper-v3.ts` is not run as a service; an unhealthy loan stays open until someone acts.
 - **History tiers are untested live.** No Testnet account has the 10 to 100 qualifying loans that Sapphire to Diamond require; the Rust suite covers them with ledger time travel.
