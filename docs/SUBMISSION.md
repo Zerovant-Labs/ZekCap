@@ -18,13 +18,15 @@ ZekCap is submitted to two Stellar Caatinga bounty tracks: Multi-Contract & Comp
 | Use Caatinga's multi-contract deployment and ctg wire functionality | `ctg deploy` and `ctg wire` in [scripts/deploy.ts](../scripts/deploy.ts); two instances of `lending-market`, two of `xlm-market`, four of `lending-vault` and four of `lending-market-v3` from one config | Met |
 | Include tests covering cross-contract authorization | V1: [authorization.rs](../tests/protocol-suite/tests/authorization.rs) and [integration.rs](../tests/protocol-suite/tests/integration.rs) with explicit nested `MockAuth` trees. V3: `borrow_auth_tree_is_borrower_rooted` in [lending-market-v3 tests](../contracts/lending-market-v3/src/tests.rs), `reserves_and_requires_market_and_bound_borrower_auth` in [credit-controller-v3 tests](../contracts/credit-controller-v3/src/tests.rs), market-only calls in [lending-vault tests](../contracts/lending-vault/src/tests.rs) | Met |
 | Document composability risks, including dependency upgrades and reentrancy considerations | [COMPOSABILITY.md](./COMPOSABILITY.md): reentrancy in section 2, upgrades in section 4, open risks in section 5, V3 in section 6 | Met |
-| Public GitHub repository | https://github.com/Zerovant-Labs/ZekCap | Met |
+| Public GitHub repository and open-source license | https://github.com/Zerovant-Labs/ZekCap ([MIT License](../LICENSE); circomlib/snarkjs browser circuit components under GPL-3.0) | Met |
 | Smart contract architecture diagram | [README](../README.md#protocol-architecture), [ARCHITECTURE.md](./ARCHITECTURE.md) (V1 in section 1, V3 in section 5) | Met |
 | caatinga.config.ts and generated deployment artifacts | [caatinga.config.ts](../caatinga.config.ts), [caatinga.artifacts.json](../caatinga.artifacts.json), [manifest.json](../deployments/testnet/manifest.json), `sdk/bindings/*` | Met |
-| Reproducible clean deployment procedure | [DEPLOYMENT.md](./DEPLOYMENT.md), `scripts/deploy.ts --clean` | Met |
-| Testnet demonstration with consistent ctg status output | [caatinga-status.md](./evidence/caatinga-status.md): `ctg status --strict` (21 instances, exit 0) and `ctg smoke` (exit 0), 2026-12-06; live run in [v3-evidence.json](../deployments/testnet/v3-evidence.json) | Met |
+| README from-scratch clone, install, build, and Testnet deploy | [README Quickstart](../README.md#quickstart), [DEPLOYMENT.md](./DEPLOYMENT.md), `scripts/deploy.ts --clean` | Met |
+| `ctg doctor` output (first execution and final) | [ctg-doctor.md](./evidence/ctg-doctor.md): first M0 run `exit 1` (`Status: blocked`, `FL-002`); final run `exit 0` (`Status: ready`, 21/21 contracts & fresh bindings) | Met |
+| Testnet demonstration with consistent ctg status output | [caatinga-status.md](./evidence/caatinga-status.md): `ctg status --strict` (21 instances, exit 0) and `ctg smoke` (exit 0), 2026-12-06 deployment; live run in [v3-evidence.json](../deployments/testnet/v3-evidence.json) | Met |
+| Usage metrics (time to first `ctg deploy`, used vs ignored commands, versions, startup template) | [CAATINGA.md section 4](./CAATINGA.md#4-usage-metrics-ctg): first deploy `2026-11-30T19:13:55Z` (Ledger `6008478`), clean V3 redeploy `736,093 ms`, all `22` `ctg` subcommands classified, pinned versions, and custom workspace template | Met |
 | Demo video (maximum 3 minutes) | V3 walkthrough (2m01s, Varial wallet + 18-signal Groth16 + DEX swap + Repay + Vaults + Security Lab) in [demo-v3.0 release](https://github.com/Zerovant-Labs/ZekCap/releases/tag/demo-v3.0); script and screenshots in [DEMO.md](./DEMO.md) | Met |
-| Caatinga friction log | [CAATINGA_FRICTION_LOG.md](./CAATINGA_FRICTION_LOG.md), 12 entries | Met |
+| Caatinga friction log (root cause, time spent, resolution) | [CAATINGA_FRICTION_LOG.md](./CAATINGA_FRICTION_LOG.md), 12 entries (`FL-001` to `FL-012`) with root cause, time spent, and resolution | Met |
 
 ## Zero-Knowledge & Privacy
 

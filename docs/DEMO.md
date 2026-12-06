@@ -11,11 +11,11 @@ One recording covers Track A (multi-contract, Caatinga) and Track B (zero knowle
 
 | Evidence | Transaction |
 |---|---|
-| V3 verifier returns `true` for a valid 18-signal proof | `a91f919e2fd0a86b5d3ad9d18a09efad9d4cc172d65b53a49981af7e1efd4c21` (ledger 6055737) |
-| V3 verifier returns `false` for the same proof with principal + 1 | `f909846ad9599d0d9e9c40023b046c931feeca705bda280c652ea9abd0a4ef5f` (ledger 6055738) |
-| Borrow 300 tUSDC on Quartz | `38aab8e5a37dc73912219d8f8eea25582c2af143a0cd15a0fb1d897728a0d379` |
-| Borrow 200 tEURC on Onyx, prior risk includes the tUSDC loan | `a28a421f763297b1164ff6757c2f65b335ed9b4c2e962608fa40d1a46558e939` |
-| Repay tUSDC, XLM returned | `8cc9ecef00bfa827c1fe38a9eed6158a78b79ae94a75eb5896aef260f1a22db4` |
+| V3 verifier returns `true` for a valid 18-signal proof | `a83f98423c9cd32b465d6863a4c8c8277d8486332b50d0c78259b96dc6c39e9c` (ledger 6104971) |
+| V3 verifier returns `false` for the same proof with principal + 1 | `9c24383b1ebdf8272d2ccc65b4c9f7b21f5dc0d995a3a4b97a9ca516614e01ca` (ledger 6104972) |
+| Borrow 300 tUSDC on Quartz | `bc34832a53e1e7ffbb59d389d1e42021bfb1c50fd6294f863943b52df32ccea` (ledger 6104973) |
+| Borrow 200 tEURC on Onyx, prior risk includes the tUSDC loan | `eb85d9e2c793903ca0ba57c8682074b8ad22ae24917a65aca9a1298a4bb9337d` (ledger 6104975) |
+| Repay both loans, XLM returned | `651aba5d90fdaaf9929649ede5d837cee94b049ad49a05fe647238b59b19aa42`, `819fa430bf5ea34bc87e1cf4b5e229d07a19d30ce4fad4311be43391cb7228cc` |
 | V1 shared limit refusal `#11 AllowanceExceeded` (FAILED on-chain) | `94108ea8713af957026c08953874a39f0eb83362e62cc511b4a0bf86fb150238` |
 | V1 stolen passport `#23 WalletNotLinked` (FAILED on-chain) | `441b4f16f560571924a0ecee60b6c151d9302515fd41baac9ca0936a95975830` |
 

@@ -1,8 +1,8 @@
 # Caatinga wiring and status on Testnet
 
-## Current deployment: 21 instances (V1 and V3), 2026-12-04
+## Current deployment: 21 instances (V1 and V3), 2026-12-06 (verified 2026-12-06 UTC)
 
-Recorded on 2026-12-04 (UTC) with ctg 3.14.0 against the deployment in [caatinga.artifacts.json](../../caatinga.artifacts.json). Both commands only read from the network; nothing was signed or submitted. Repeated "untested Stellar CLI version" warnings (FL-004) are omitted, output is otherwise unedited.
+Recorded with `ctg 3.14.0` against the current 2026-12-06 deployment in [caatinga.artifacts.json](../../caatinga.artifacts.json). Both commands only read from the network; nothing was signed or submitted. Repeated "untested Stellar CLI version" warnings (FL-004) in `ctg smoke` are omitted, output is otherwise unedited.
 
 ```text
 $ ctg status --network testnet --strict
@@ -10,27 +10,28 @@ $ ctg status --network testnet --strict
 
 ℹ Network: testnet (flag)
 ℹ CONTRACT            CONTRACT ID  WASM HASH  DEPLOYED  BINDINGS  DEPS
-ℹ credentialRegistry  CCNHB…5FNI   f17d3beb   ✓         fresh     —
-ℹ policyRegistry      CBJD3…I35U   0f691633   ✓         fresh     —
-ℹ zkVerifier          CAPIT…2OMD   86ccefe3   ✓         fresh     —
-ℹ creditController    CCXET…DPUS   3773f325   ✓         fresh     credentialRegistry, policyRegistry, zkVerifier
-ℹ marketA             CDS4P…GWSO   f4a1d555   ✓         fresh     creditController, policyRegistry
-ℹ marketB             CBRTL…TYNZ   f4a1d555   ✓         fresh     creditController, policyRegistry
-ℹ xlmMarketQ          CBUOA…XPV7   cb3eff30   ✓         fresh     creditController, policyRegistry
-ℹ xlmMarketO          CDVYY…AHSZ   cb3eff30   ✓         fresh     creditController, policyRegistry
-ℹ assetRegistry       CAAZ4…7MHF   f230eff0   ✓         fresh     —
-ℹ oracleRouter        CATMV…KDFP   55579870   ✓         fresh     assetRegistry
-ℹ tierPolicyRegistry  CAA5P…4BT5   70c36b7b   ✓         fresh     —
-ℹ zkVerifierV3        CANEG…BSYZ   34586331   ✓         fresh     —
-ℹ creditControllerV3  CD4RV…IBQP   4b63b3dd   ✓         fresh     credentialRegistry, tierPolicyRegistry, zkVerifierV3, oracleRouter, assetRegistry, creditController
-ℹ vaultUsdc           CD5JW…76UD   a6771fb3   ✓         fresh     —
-ℹ vaultEurc           CAIWO…RBXT   a6771fb3   ✓         fresh     —
-ℹ vaultUsdt0          CAKIX…TBPR   a6771fb3   ✓         fresh     —
-ℹ vaultEth            CDAMS…AV5T   a6771fb3   ✓         fresh     —
-ℹ marketV3Usdc        CAOUV…GU5D   abd06259   ✓         fresh     creditControllerV3, vaultUsdc, oracleRouter, tierPolicyRegistry
-ℹ marketV3Eurc        CBKCX…V6QX   abd06259   ✓         fresh     creditControllerV3, vaultEurc, oracleRouter, tierPolicyRegistry
-ℹ marketV3Usdt0       CD7S5…EGJ4   abd06259   ✓         fresh     creditControllerV3, vaultUsdt0, oracleRouter, tierPolicyRegistry
-ℹ marketV3Eth         CA52R…4YA4   abd06259   ✓         fresh     creditControllerV3, vaultEth, oracleRouter, tierPolicyRegistry
+ℹ ──────────────────  ───────────  ─────────  ────────  ────────  ───────────────────────────────────────────────────────────────────────────────────────────────────
+ℹ credentialRegistry  CCSB3…POUJ   e6995a48   ✓         fresh     —
+ℹ policyRegistry      CDUXJ…DUB7   cd66f959   ✓         fresh     —
+ℹ zkVerifier          CC5CS…F6VF   86ccefe3   ✓         fresh     —
+ℹ creditController    CAHXZ…WYSU   a9d324b6   ✓         fresh     credentialRegistry, policyRegistry, zkVerifier
+ℹ marketA             CBQI2…DFCS   7f105713   ✓         fresh     creditController, policyRegistry
+ℹ marketB             CAPJC…IMHT   7f105713   ✓         fresh     creditController, policyRegistry
+ℹ xlmMarketQ          CAPG7…34PZ   2952fd93   ✓         fresh     creditController, policyRegistry
+ℹ xlmMarketO          CBM7Z…L27M   2952fd93   ✓         fresh     creditController, policyRegistry
+ℹ assetRegistry       CD37R…7XQG   744b8cfe   ✓         fresh     —
+ℹ oracleRouter        CDZFP…XKCV   ebad5182   ✓         fresh     assetRegistry
+ℹ tierPolicyRegistry  CB32R…LK66   926a05b9   ✓         fresh     —
+ℹ zkVerifierV3        CD6V5…NG7X   34586331   ✓         fresh     —
+ℹ creditControllerV3  CB3RW…JFDO   30492f72   ✓         fresh     credentialRegistry, tierPolicyRegistry, zkVerifierV3, oracleRouter, assetRegistry, creditController
+ℹ vaultUsdc           CDNUR…ONK3   e21c36d6   ✓         fresh     —
+ℹ vaultEurc           CA4DC…EC3L   e21c36d6   ✓         fresh     —
+ℹ vaultUsdt0          CB5FA…6EP7   e21c36d6   ✓         fresh     —
+ℹ vaultEth            CBEVY…QIQC   e21c36d6   ✓         fresh     —
+ℹ marketV3Usdc        CAIHS…I5BK   7564f870   ✓         fresh     creditControllerV3, vaultUsdc, oracleRouter, tierPolicyRegistry
+ℹ marketV3Eurc        CBBE2…GXUT   7564f870   ✓         fresh     creditControllerV3, vaultEurc, oracleRouter, tierPolicyRegistry
+ℹ marketV3Usdt0       CB5CG…PHNH   7564f870   ✓         fresh     creditControllerV3, vaultUsdt0, oracleRouter, tierPolicyRegistry
+ℹ marketV3Eth         CCFVP…CNJ4   7564f870   ✓         fresh     creditControllerV3, vaultEth, oracleRouter, tierPolicyRegistry
 exit 0
 ```
 

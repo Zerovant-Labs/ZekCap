@@ -24,7 +24,7 @@
 ## Inspected Caatinga CLI Commands (`ctg 3.14.0`)
 
 Verified live via `--help`:
-- `ctg --help`: `init`, `identity`, `build`, `deploy`, `upgrade`, `rollback`, `wire`, `invoke`, `read`, `estimate`, `doctor`, `status`, `migrate`, `inspect`, `sync-env`, `zk`, `smoke`, `regression`, `ci`, `generate`, `version`.
+- `ctg --help`: `init`, `identity`, `build`, `deploy`, `upgrade`, `rollback`, `wire`, `dev` (reserved), `invoke`, `read`, `estimate`, `doctor`, `status`, `migrate`, `inspect`, `sync-env`, `zk`, `smoke`, `regression`, `ci`, `generate`, `version`.
 - `ctg zk --help`: `init`, `build`, `import-ceremony`, `verify-ceremony`, `prove`, `invoke`.
 - `ctg zk init --help`: `[-t, --template <template>] [--minimal] [--force] [projectName]`.
 - `ctg zk build --help`: `[--embed-vk] [-n, --network <network>] [--allow-dev-ceremony] [circuitName]`.

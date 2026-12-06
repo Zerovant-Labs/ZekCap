@@ -25,7 +25,7 @@ Runs on Stellar Testnet (Protocol 30). Not audited. Test tokens only.
 | 05 | [Live Testnet Evidence](#live-testnet-evidence) | Successful borrowing, repayment and proof verification |
 | 06 | [Security & Adversarial Testing](#security--adversarial-testing) | Rejected attacks and automated tests |
 | 07 | [Performance Benchmarks](#performance-benchmarks) | Measured cryptographic and execution performance |
-| 08 | [Quickstart](#quickstart) | Minimal local setup and test instructions |
+| 08 | [Quickstart](#quickstart) | Clone, install, build, Testnet deploy, and run instructions |
 | 09 | [Documentation](#documentation) | All technical documents and evidence in one index |
 | 10 | [Limitations & Trust Assumptions](#limitations--trust-assumptions) | Transparent disclosure of current limitations |
 | 11 | [License](#license) | MIT and third-party licensing |
@@ -106,9 +106,10 @@ flowchart LR
 | `ctg build`, `ctg deploy` | Build all 13 codebases, deploy 21 instances in dependency order |
 | `ctg wire` | Register markets, vaults, issuer and owners; read every link back from the chain |
 | `ctg generate` | TypeScript bindings in `sdk/bindings/` used by scripts and the web app |
-| `ctg status --strict`, `ctg smoke` | Check deployed hashes, binding freshness and live reads |
+| `ctg status --strict`, `ctg smoke` | Check deployed hashes, binding freshness and live reads ([status & smoke](./docs/evidence/caatinga-status.md)) |
+| `ctg doctor` | Verify toolchain, artifacts, deployments and bindings ([first and final](./docs/evidence/ctg-doctor.md)) |
 
-Friction found along the way: [docs/CAATINGA_FRICTION_LOG.md](./docs/CAATINGA_FRICTION_LOG.md). Full workflow: [docs/CAATINGA.md](./docs/CAATINGA.md).
+Friction found along the way: [docs/CAATINGA_FRICTION_LOG.md](./docs/CAATINGA_FRICTION_LOG.md). Full workflow and CLI usage metrics: [docs/CAATINGA.md](./docs/CAATINGA.md#4-usage-metrics-ctg).
 
 ---
 
@@ -167,18 +168,70 @@ Full tables, contract sizes and fee breakdown: [docs/BENCHMARKS.md](./docs/BENCH
 
 ## Quickstart
 
-Requires Rust 1.98 with `wasm32v1-none`, Node 22, Stellar CLI 30 and `ctg` 3.14 ([docs/TOOLCHAIN.md](./docs/TOOLCHAIN.md)). Circuit artifacts matching the live verifiers are committed.
+Requires Rust 1.98 with `wasm32v1-none`, Node 22, Stellar CLI 30, `ctg` 3.14 (`npm install -g @caatinga/cli@3.14.0`, or prefix with `npx`), and Circom 2.2.3 ([docs/TOOLCHAIN.md](./docs/TOOLCHAIN.md)). Circuit artifacts matching the live verifiers are committed in `circuits/`.
+
+### 1. Clone, Install, and Verify Locally
 
 ```powershell
+git clone https://github.com/Zerovant-Labs/ZekCap.git
+cd ZekCap
 npm ci
+npm --prefix apps/web ci
 cargo test --workspace
 npx vitest run
-npm --prefix apps/web ci
+npx tsx scripts/verify-artifacts.ts --offline
+```
+
+### 2. Build and Deploy to Stellar Testnet (From Scratch)
+
+To deploy your own copy of the 21 configured Soroban contract instances from a fresh clone:
+
+```powershell
+# 1. Create and fund Testnet keypairs required by caatinga.config.ts and seed scripts
+npx tsx scripts/bootstrap.ts
+npx tsx scripts/bootstrap-tusdc.ts
+npx tsx scripts/bootstrap-v3-assets.ts
+
+# 2. Check toolchain setup (exits 1 before initial deploy until caatinga.artifacts.json exists; see docs/evidence/ctg-doctor.md)
+ctg doctor --network testnet --source zekcap-deployer
+
+# 3. Clean-room build, deploy, seed, wire, bindings, strict status, and smoke checks
+#    (runs ctg build -> ctg deploy -> scripts/seed-v3.ts -> ctg wire -> ctg generate -> ctg status --strict -> ctg smoke)
+npx tsx scripts/deploy.ts --clean
+
+# 4. Re-run ctg doctor and artifact verification against your Testnet deployment
+ctg doctor --network testnet --source zekcap-deployer
+npx tsx scripts/verify-artifacts.ts
+
+# 5. (Optional) Create separate LP/buyer keys, separate Vault tranches, and issue demo passports
+stellar keys generate zekcap-lp-junior --network testnet --fund
+stellar keys generate zekcap-buyer --network testnet --fund
+npx tsx scripts/setup-v3-roles.ts
+npx tsx scripts/demo-access.ts
+```
+
+Manual `ctg` sequence (equivalent to step 3 without `seed-v3.ts` / manifest copy):
+
+```powershell
+ctg build
+ctg deploy --network testnet --source zekcap-deployer
+npx tsx scripts/seed-v3.ts
+ctg wire --network testnet --source zekcap-admin
+ctg generate --network testnet
+ctg status --network testnet --strict
+ctg smoke --network testnet --source zekcap-deployer
+```
+
+### 3. Build and Start the Web App
+
+The frontend reads the committed `apps/web/public/deployments/manifest.json` and talks to live Testnet contracts with no required `.env` secrets (copy `apps/web/.env.example` to `apps/web/.env.local` only to configure WalletConnect or Resend waitlist emails):
+
+```powershell
 npm --prefix apps/web run build
 npm --prefix apps/web run start
 ```
 
-The app reads the committed manifest and talks to the live Testnet contracts. To deploy your own copy from zero, follow [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md).
+Full deployment notes and contract IDs: [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md).
 
 ---
 
@@ -189,7 +242,7 @@ The app reads the committed manifest and talks to the live Testnet contracts. To
 | Product and economics | [PRODUCT](./docs/PRODUCT.md), [ECONOMICS](./docs/ECONOMICS.md), [MIGRATION](./docs/MIGRATION.md) |
 | Architecture | [ARCHITECTURE](./docs/ARCHITECTURE.md), [CONTRACTS](./docs/CONTRACTS.md), [COMPOSABILITY](./docs/COMPOSABILITY.md) (call graph, reentrancy, upgrades), [INVARIANTS](./docs/INVARIANTS.md) |
 | Zero knowledge | [CIRCUIT](./docs/CIRCUIT.md), [CRYPTOGRAPHY](./docs/CRYPTOGRAPHY.md), [SDK](./docs/SDK.md), [ADR 0001](./docs/adr/0001-bn254-and-caatinga-orchestration.md) (BN254 circuit outside `ctg zk`), [ctg zk transcript](./docs/evidence/ctg-zk-transcript.md) |
-| Caatinga and deployment | [CAATINGA](./docs/CAATINGA.md), [CAATINGA_FRICTION_LOG](./docs/CAATINGA_FRICTION_LOG.md), [DEPLOYMENT](./docs/DEPLOYMENT.md) (all contract IDs and WASM hashes), [ctg status and ctg smoke](./docs/evidence/caatinga-status.md), [TOOLCHAIN](./docs/TOOLCHAIN.md) |
+| Caatinga and deployment | [CAATINGA](./docs/CAATINGA.md) (usage metrics in section 4), [CAATINGA_FRICTION_LOG](./docs/CAATINGA_FRICTION_LOG.md), [DEPLOYMENT](./docs/DEPLOYMENT.md) (all contract IDs and WASM hashes), [ctg doctor (first and final)](./docs/evidence/ctg-doctor.md), [ctg status and ctg smoke](./docs/evidence/caatinga-status.md), [TOOLCHAIN](./docs/TOOLCHAIN.md) |
 | Testnet evidence | [v3-evidence.json](./deployments/testnet/v3-evidence.json) (latest live run), [rejection-evidence.json](./deployments/testnet/rejection-evidence.json), [manifest.json](./deployments/testnet/manifest.json) |
 | Security and testing | [THREAT_MODEL](./docs/THREAT_MODEL.md), [TESTING](./docs/TESTING.md), [internal security assessment](./security/reports/SECURITY_AUDIT.md) (not a third-party audit) |
 | Performance | [BENCHMARKS](./docs/BENCHMARKS.md), [benchmarks/v3.json](./benchmarks/v3.json) |
