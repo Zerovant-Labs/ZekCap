@@ -1,4 +1,4 @@
-# ZekCap Demo and Video Script (V3, 3:00 or less)
+# ZekCap Demo and Video 
 
 One recording covers Track A (multi-contract, Caatinga) and Track B (zero knowledge). Everything shown runs on Stellar Testnet. Live site: https://zekcap.tech (or `npm --prefix apps/web run start`, port 3000).
 
