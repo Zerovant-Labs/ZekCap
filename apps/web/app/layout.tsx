@@ -27,9 +27,9 @@ const spaceGrotesk = Space_Grotesk({
 
 const siteUrl = getSiteUrl();
 const defaultSeo = buildPageMetadata({
-  title: "ZekCap — Private ZK Credit Passport & Global DeFi Lending",
+  title: "ZekCap — Private Credit Without Exposure on Stellar",
   description:
-    "Borrow globally on Stellar Soroban using browser Groth16 zero-knowledge proofs, unified cross-market credit limits, and overcollateralized SAC pools.",
+    "Prove credit eligibility locally in browser RAM with Groth16 zero-knowledge proofs, borrow against XLM across four Stellar Soroban markets, and unlock lower collateral tiers through clean repayment history.",
   path: "/",
   keywords: [
     "ZekCap",
@@ -38,7 +38,7 @@ const defaultSeo = buildPageMetadata({
     "Stellar Soroban lending",
     "Groth16 DeFi",
     "private underwriting",
-    "shared credit exposure",
+    "Junior Cover",
   ],
 });
 
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
   applicationName: "ZekCap",
   category: "Finance / Zero-Knowledge DeFi",
   title: {
-    default: "ZekCap — Private ZK Credit Passport & Global DeFi Lending",
+    default: "ZekCap — Private Credit Without Exposure on Stellar",
     template: "%s | ZekCap",
   },
   robots: {
@@ -74,7 +74,7 @@ const GLOBAL_GRAPH_JSON_LD = {
       url: siteUrl,
       logo: {
         "@type": "ImageObject",
-        url: `${siteUrl}/opengraph-image`,
+        url: `${siteUrl}/opengraph-image.jpg`,
         width: 1200,
         height: 630,
       },
@@ -101,10 +101,10 @@ const GLOBAL_GRAPH_JSON_LD = {
       inLanguage: "en",
       areaServed: "Worldwide",
       featureList: [
-        "Client-side BN254 Groth16 proof generation in Web Worker (~1.95s median)",
+        "Client-side BN254 Groth16 proof generation in Web Worker (12,058 R1CS constraints, 18 public signals)",
         "Shared cross-market credit_id exposure ledger preventing Sybil over-borrowing",
-        "Immutable versioned lending policies with 2-layer Poseidon policy hashes",
-        "Overcollateralized Stellar Asset Contract escrow with pull-surplus liquidation",
+        "Earned collateral tiers and Junior Cover reserves backed by versioned Poseidon policy hashes",
+        "Stellar Asset Contract escrow across four test markets with pull-surplus liquidation",
       ],
       offers: {
         "@type": "Offer",

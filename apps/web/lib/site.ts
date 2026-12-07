@@ -231,10 +231,10 @@ export function buildPageMetadata({
       siteName: "ZekCap",
       images: [
         {
-          url: "/opengraph-image",
+          url: "/opengraph-image.jpg",
           width: 1200,
           height: 630,
-          alt: "ZekCap — Private Zero-Knowledge Credit Protocol on Stellar Soroban",
+          alt: "ZekCap - Private credit without exposure on Stellar Soroban",
         },
       ],
     },
@@ -242,7 +242,7 @@ export function buildPageMetadata({
       card: "summary_large_image",
       title,
       description,
-      images: ["/opengraph-image"],
+      images: ["/twitter-image.jpg"],
     },
   };
 }
